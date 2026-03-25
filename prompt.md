@@ -10,6 +10,7 @@ Run these in order in a Claude Code session inside this directory.
 > **Model:** Opus 4.6
 > **Note:** Don't add any docs yet so Claude Code can focus on making a general plan.
 
+**Prompt:**
 ```
 I want to file tax for my personal income 2025. Please check
 https://www.irs.gov/individual-tax-filing and sections under Individuals
@@ -25,6 +26,7 @@ TurboTax or any other tax filing aid app.
 > **Model:** Sonnet 4.6
 > **Note:** Put your tax docs in the repo and update the file paths below before running.
 
+**Prompt:**
 ```
 Review my 2024 tax filing form @Tax2024/TaxReturnForm24.pdf. There are
 related files in the same folder. Also review files @Tax2025 for my 2025
@@ -39,6 +41,7 @@ and @tax-filing-plan-2025.md.
 > **Model:** Sonnet 4.6
 > **Note:** Keep refining until the plan accurately reflects your income, deductions, and credits.
 
+**Prompt:**
 ```
 <review the tailored plan and update it with any corrections or missing details>
 ```
@@ -52,6 +55,7 @@ and @tax-filing-plan-2025.md.
 > Claude Code must update the XFA datasets XML directly. It will produce `fill_forms.py`
 > with all field-to-value mappings and generate filled PDFs in `filled/`.
 
+**Prompt:**
 ```
 Write down steps in a file for tax filing steps. Make sure everything is
 ready. Then get started without TurboTax or any other tax filing aid app.
@@ -96,6 +100,7 @@ Next steps:
 
 > **Model:** Sonnet 4.6
 
+**Prompt:**
 ```
 Add the summary and commands to a file.
 ```
@@ -108,6 +113,7 @@ Add the summary and commands to a file.
 > **Note:** Use Opus for PDF review — it handles visual form verification better,
 > though it is more token-intensive.
 
+**Prompt:**
 ```
 The social security numbers in the 1040 form don't fit the format in the
 fields. Fix it. Also review all the filled docs @filled/ to make sure
