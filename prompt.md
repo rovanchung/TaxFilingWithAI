@@ -1,7 +1,7 @@
 # Tax Filing Prompts
 
 A sequence of prompts to file your US taxes with Claude Code — no TurboTax required.
-Run these in order in a Claude Code session inside this directory.
+Run these in order in a Claude Code session inside this directory. I used both Opus 4.6 and Sonnet 4.6. Sonnet 4.6 made many mistakes so I suggest use Opus 4.6 for all works.
 
 ---
 
@@ -51,16 +51,35 @@ and @tax-filing-plan-2025.md.
 ## Step 4 — Fill the forms
 
 > **Model:** Sonnet 4.6
-> **Note:** IRS PDFs use XFA (not AcroForm) for rendering — AcroForm field values are ignored.
-> Claude Code must update the XFA datasets XML directly. It will produce `fill_forms.py`
-> with all field-to-value mappings and generate filled PDFs in `filled/`.
+> **Note:** IRS PDFs are dual-layer: XFA datasets XML + AcroForm widgets.
+> Different viewers read different layers (e.g. VSCode reads XFA, Adobe Reader
+> reads AcroForm). Claude Code must update **both** layers for universal
+> compatibility. It will produce `fill_forms.py` with all field-to-value
+> mappings and generate filled PDFs in `filled/`.
 
 **Prompt:**
 ```
 Write down steps in a file for tax filing steps. Make sure everything is
 ready. Then get started without TurboTax or any other tax filing aid app.
-Note the IRS PDFs use XFA (not AcroForm) for rendering — the AcroForm
-values are ignored. You need to update the XFA datasets XML directly.
+
+CRITICAL — IRS PDFs are dual-layer (XFA + AcroForm). Different PDF viewers
+read different layers. To ensure forms display correctly everywhere, you
+must update BOTH layers via incremental PDF update:
+
+1. XFA datasets XML: decompress, modify field values, recompress, and
+   write as a new stream object.
+2. AcroForm widget annotations: for each filled field, clone the widget
+   dict and set /V (and /AS for checkboxes) to the correct value.
+   Checkboxes: /V and /AS must both be set to the PDF on-state name
+   (found in /AP/N keys, NOT just "1" or "true").
+   Text fields: /V must be a TextStringObject.
+3. AcroForm dict: set /NeedAppearances true so Adobe Reader regenerates
+   visual appearances from /V values.
+4. Assemble all modified objects into one incremental update appended
+   after the original %%EOF.
+
+Verify the output in Adobe Reader (not just VSCode) — they render
+different layers.
 ```
 
 **Example output from Claude Code:**
@@ -111,11 +130,15 @@ Add the summary and commands to a file.
 
 > **Model:** Opus 4.6
 > **Note:** Use Opus for PDF review — it handles visual form verification better,
-> though it is more token-intensive.
+> though it is more token-intensive. You may need more iterations for review and fix.
 
 **Prompt:**
 ```
 The social security numbers in the 1040 form don't fit the format in the
 fields. Fix it. Also review all the filled docs @filled/ to make sure
 everything is filled correctly and the blank fields are valid.
+
+For MFJ filers: attached schedules and forms with a single "Name(s) shown
+on return" field should include both spouses (e.g. "name1 &
+name2").
 ```
